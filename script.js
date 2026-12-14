@@ -289,13 +289,15 @@ function initIntro(playMusic) {
     intro.classList.add('open-1');
     playMusic();
     releaseFlyers(intro);
+    // Full-screen phone layout holds the card on screen a little longer.
+    const hold = intro.classList.contains('intro--full') ? 800 : 0;
     setTimeout(() => intro.classList.add('open-2'), 1100);
-    setTimeout(() => intro.classList.add('open-3'), 2900);
+    setTimeout(() => intro.classList.add('open-3'), 2900 + hold);
     setTimeout(() => {
       intro.remove();
       document.body.classList.remove('intro-active');
       window.scrollTo(0, 0);
-    }, 3800);
+    }, 3800 + hold);
   };
   env.addEventListener('click', open);
   env.addEventListener('keydown', (e) => {

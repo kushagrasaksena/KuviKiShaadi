@@ -30,12 +30,15 @@
       var DEFAULT = { design: '7', theme: 'peacock' };
       var THEMES = ['sage', 'marigold', 'peach', 'powder', 'lilac', 'rose', 'mint', 'haldi', 'ivory', 'coral', 'emerald', 'maroon', 'peacock', 'plum', 'sapphire'];
       var ALLOW_OVERRIDE = false; // the hosted build turns this off and ships only the default design
+      var TALL = { min: 660, max: 960, step: 20 }; // full-screen phone pockets, generated for the default only
       var q = new URLSearchParams(ALLOW_OVERRIDE ? location.search : '');
       var d = q.get('design'), t = q.get('theme');
       window.SITE_STYLE = {
         design: /^([1-9]|10)$/.test(d) ? d : DEFAULT.design,
         theme: THEMES.indexOf(t) >= 0 ? t : DEFAULT.theme
       };
+      var st = window.SITE_STYLE;
+      st.tall = st.design === DEFAULT.design && st.theme === DEFAULT.theme ? TALL : null;
       document.documentElement.dataset.theme = window.SITE_STYLE.theme;
     })();
   </script>
@@ -163,11 +166,34 @@
   <script>
     (function () {
       var s = window.SITE_STYLE, base = 'd' + s.design + '-' + s.theme;
-      document.getElementById('envPocket').src = base + '-pocket.svg';
+      var intro = document.getElementById('intro'), env = document.getElementById('env'), pocket = document.getElementById('envPocket');
       document.getElementById('envFlap').src = base + '-flap.svg';
       document.getElementById('envBack').src = 'back-' + s.theme + '.svg';
-      document.getElementById('intro').hidden = false;
+      intro.hidden = false;
       document.body.classList.add('intro-active');
+
+      // Portrait phones: the envelope fills the screen, using the closest taller pocket (artwork units are 400 wide).
+      function layout() {
+        if (!intro.isConnected) return;
+        var box = intro.getBoundingClientRect(), w = box.width, h = box.height, t = s.tall;
+        var need = 400 * h / w, full = !!t && w <= 640 && need >= 640;
+        var src = base + '-pocket.svg', sy = 1;
+        if (full && need > 640) {
+          var hv = Math.min(t.max, 640 + Math.ceil((need - 640) / t.step) * t.step);
+          src = base + '-pocket-h' + hv + '.svg';
+          sy = need / hv;
+        }
+        intro.classList.toggle('intro--full', full);
+        ['--w', '--envh', '--sy'].forEach(function (k) { env.style.removeProperty(k); });
+        if (full) {
+          env.style.setProperty('--w', w + 'px');
+          env.style.setProperty('--envh', h + 'px');
+          env.style.setProperty('--sy', sy.toFixed(4));
+        }
+        if (pocket.getAttribute('src') !== src) pocket.src = src;
+      }
+      layout();
+      window.addEventListener('resize', layout);
     })();
   </script>
 
