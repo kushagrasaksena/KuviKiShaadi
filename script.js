@@ -1,10 +1,6 @@
 // Edit these values to update the site.
 const CONFIG = {
-  countdownTo: '2027-01-26T17:00:00+05:30',
-  maps: {
-    home: 'https://www.google.com/maps/search/?api=1&query=Gajendralaya%2C%20Patna',
-    hotel: 'https://www.google.com/maps/search/?api=1&query=Clarks%20Inn%2C%20Patna',
-  },
+  countdownTo: '2027-01-26T16:30:00+05:30', // Barat Nikasi
   // Add phone numbers (e.g. '+919876543210') to show "Call" buttons in the footer.
   contacts: [
     { name: 'Mr. Rajiv Saxena', phone: '' },
@@ -12,12 +8,14 @@ const CONFIG = {
     { name: 'Mr. Ashok Aditya', phone: '' },
     { name: 'Mrs. Neelam Singh', phone: '' },
   ],
-  // Times are IST (YYYYMMDDTHHMMSS).
-  events: [
-    { title: 'Mandap · Kushagra & Chhavi', start: '20270125T100000', end: '20270125T130000', location: 'Gajendralaya, Patna' },
-    { title: 'Sangeet · Kushagra & Chhavi', start: '20270125T170000', end: '20270125T220000', location: 'Gajendralaya, Patna' },
-    { title: 'Wedding · Kushagra & Chhavi', start: '20270126T170000', end: '20270126T235900', location: 'Clarks Inn, Patna' },
-  ],
+  // "Add to Google Calendar" saves the wedding day; times are IST (YYYYMMDDTHHMMSS).
+  calendar: {
+    title: 'Kushagra & Chhavi · Shubh Vivah',
+    start: '20270126T163000',
+    end: '20270127T060000',
+    location: 'Patna, Bihar',
+    details: 'Tilakotsav: 23 Jan · Mandapam 10 AM & Sangeet 5 PM: 25 Jan · 26 Jan: Barat Nikasi 4:30 PM, Dwar Pujan 7:30 PM, Dinner 8 PM, Shubh Vivah at night · Vidai 5:30 AM: 27 Jan. #KuviKiShaadi',
+  },
 };
 
 const $ = (sel) => document.querySelector(sel);
@@ -182,47 +180,17 @@ function initCountdown() {
   tick();
 }
 
-/* Calendar links + .ics download */
+/* Google Calendar link for all events */
 function gcalUrl({ title, start, end, location, details = '' }) {
   const q = new URLSearchParams({ action: 'TEMPLATE', text: title, dates: `${start}/${end}`, ctz: 'Asia/Kolkata', location, details });
   return `https://calendar.google.com/calendar/render?${q}`;
 }
 
-function istToUtc(stamp) {
-  const iso = `${stamp.slice(0, 4)}-${stamp.slice(4, 6)}-${stamp.slice(6, 8)}T${stamp.slice(9, 11)}:${stamp.slice(11, 13)}:${stamp.slice(13, 15)}+05:30`;
-  return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-}
-
 function initCalendar() {
-  const all = {
-    title: 'Kushagra & Chhavi · Wedding Celebrations',
-    start: CONFIG.events[0].start,
-    end: CONFIG.events[CONFIG.events.length - 1].end,
-    location: 'Patna',
-    details: 'Mandap 10 AM & Sangeet 5 PM (25 Jan) at Gajendralaya · Wedding 5 PM (26 Jan) at Clarks Inn, Patna. #KuviKiShaadi',
-  };
-  $('#gcalAll').href = gcalUrl(all);
-  document.querySelectorAll('.event__cal').forEach((a) => { a.href = gcalUrl(CONFIG.events[a.dataset.event]); });
-
-  $('#icsAll').addEventListener('click', () => {
-    const now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//KuviKiShaadi//EN', 'CALSCALE:GREGORIAN'];
-    CONFIG.events.forEach((ev, i) => {
-      lines.push('BEGIN:VEVENT', `UID:kuvi-${i}@kuvikishaadi`, `DTSTAMP:${now}`,
-        `DTSTART:${istToUtc(ev.start)}`, `DTEND:${istToUtc(ev.end)}`,
-        `SUMMARY:${ev.title}`, `LOCATION:${ev.location.replace(/,/g, '\\,')}`, 'END:VEVENT');
-    });
-    lines.push('END:VCALENDAR');
-    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar' });
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'kushagra-chhavi-wedding.ics' });
-    a.click();
-    URL.revokeObjectURL(a.href);
-  });
+  $('#gcalAll').href = gcalUrl(CONFIG.calendar);
 }
 
 function initLinks() {
-  $('#mapHome').href = CONFIG.maps.home;
-  $('#mapHotel').href = CONFIG.maps.hotel;
   const withPhone = CONFIG.contacts.filter((c) => c.phone);
   if (!withPhone.length) return;
   const list = $('#callList');
