@@ -243,6 +243,19 @@ section { position: relative; padding: 96px 24px; text-align: center; }
 .event-timeline li { display: flex; flex-direction: column; gap: 5px; }
 .event-timeline .event-time { font-size: 12px; }
 .event-when:has(+ .event-timeline) { padding-bottom: 2px; }
+/* Venue line under the date, or under each timing when they differ. */
+.event-venue {
+  display: flex; align-items: flex-start; gap: 9px; margin: 0;
+  font-family: var(--serif); font-size: 18px; font-style: italic; line-height: 1.35;
+  letter-spacing: 0; text-transform: none; color: color-mix(in srgb, var(--ivory) 75%, transparent);
+}
+.event-venue b { font-style: normal; font-weight: 600; color: var(--ivory); }
+.event-pin { flex: none; width: 13px; height: 13px; margin-top: 0.3em; fill: var(--gold); }
+.event-venue:has(+ .event-timeline) { margin-bottom: 6px; }
+.event-timeline .event-venue { margin-top: 3px; font-size: 16px; }
+@media (max-width: 480px) {
+  .event-timeline:has(.event-venue) { grid-template-columns: 1fr; }
+}
 .blessing-inner { align-items: center; justify-content: center; text-align: center; }
 .blessing-text { max-width: 420px; margin: 0; font-family: var(--serif); font-size: clamp(19px, 2.4vw, 24px); font-style: italic; line-height: 1.6; color: var(--gold-light); }
 @media (max-width: 900px) {
@@ -268,6 +281,17 @@ section { position: relative; padding: 96px 24px; text-align: center; }
 .rsvp { background: var(--ivory); }
 .rsvp__card { max-width: 760px; margin: 0 auto; padding: 56px 28px; border: 1px solid var(--gold); outline: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); outline-offset: -10px; background: color-mix(in srgb, var(--ivory) 50%, white); }
 .rsvp__card .section-title { margin-bottom: 30px; }
+/* Name cards (R.S.V.P., W.B.C.J., Special Invitees) styled like the reference. */
+.roster { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(18px, 3vw, 40px); max-width: 980px; margin: clamp(28px, 4vw, 48px) auto 0; }
+.roster-card {
+  position: relative; flex: 1 1 300px; max-width: 470px; text-align: center;
+  padding: clamp(30px, 4vw, 48px) clamp(18px, 3vw, 36px);
+  background: color-mix(in srgb, #fff 55%, transparent); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.roster-card::before { content: ''; position: absolute; inset: 7px; border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent); pointer-events: none; }
+.roster-title { margin: 0 0 16px; font-family: var(--sans); font-size: 15px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; text-wrap: balance; color: var(--maroon); }
+.roster-rule { display: block; width: 44px; height: 1px; margin: 0 auto 20px; background: var(--gold); }
+.roster-name { margin: 7px 0; font-family: var(--serif); font-size: clamp(17px, 2vw, 20px); color: var(--ink); }
 .rsvp__families { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
 .rsvp__families p { margin: 8px 0; font-family: var(--serif); font-size: clamp(18px, 2.2vw, 23px); }
 .rsvp__families .rsvp__side { font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
